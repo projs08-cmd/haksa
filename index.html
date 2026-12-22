@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 학사일정 도우미</title>
+<meta name="claude:search" content="광주여자대학교 2027학년도 최종 학사일정을 담은 D-day 달력과 학기 편성 계산기. 다가오는 일정의 남은 날수를 보고, 월별 달력에서 분류와 검색으로 일정을 찾고, 개강일·종강일·휴일을 바꿔 요일별 수업 횟수, 보강일, 수업일수선을 계산한다. 자주색 머리띠와 큰 숫자의 벽걸이 달력 모양이며, 휴대폰에서는 아래쪽 탭으로 화면을 바꾸고 달력을 옆으로 밀어 달을 넘긴다. Academic calendar, semester planner.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="학사일정"><meta name="theme-color" content="#841c50">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1017);--ink:light-dark(#2a1420,#f7e9ef);--sub:light-dark(#6d5160,#c9aebb);--line:light-dark(#ead5de,#48303c);--soft:light-dark(#fbeef3,#2d1a24);--plum:light-dark(#841c50,#6a1540);--link:light-dark(#841c50,#ff9cc6);--sun:#ffd23f;
+--c0:light-dark(#841c50,#ff8fbe);--c1:light-dark(#1659b0,#86b8ff);--c2:light-dark(#a34700,#ffb070);--c3:light-dark(#5b3fb0,#bba6ff);--c4:light-dark(#10706a,#6fd3ca);--c5:light-dark(#c3222f,#ff8e93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2,h3,p{margin:0}h2{font-size:28px;line-height:1.2}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 12px}
+button{cursor:pointer;font-weight:500}button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{font-size:14px;color:var(--sub);display:grid;gap:4px}
+[hidden]{display:none!important}small,.sub{color:var(--sub);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--plum);color:#fff}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.15}
+nav{display:flex;gap:6px}nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:500}nav a[aria-current]{background:#fff;color:#841c50}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;margin-top:28px;align-items:end}
+#dd{font-size:clamp(84px,15vw,190px);font-weight:700;line-height:.95;letter-spacing:-.05em;color:var(--sun);font-variant-numeric:tabular-nums}
+#dt{font-size:22px;font-weight:700;margin-top:10px}
+#next{list-style:none;margin:0;padding:0}#next li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid #ffffff40}
+#next b{color:var(--sun);font-variant-numeric:tabular-nums}#next small,header label,#dw{color:#ffe3ee}
+header input{background:#fff;color:#2a1420;border:0;color-scheme:light}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="top"><div><h1>2027학년도 학사일정</h1><span style="color:#ffe3ee;font-size:14px">광주여자대학교 최종 학사일정 기준</span></div>
+<nav aria-label="화면"><a href="#upcoming" class="ph"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>다가오는 일정</a><a href="#calendar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>달력</span></a><a href="#planner"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>학기 편성</a></nav></div>
+<div class="hero" id="hero"><div><div id="dd"></div><p id="dt"></p><p id="dw"></p></div>
+<div><div class="row" style="margin-bottom:12px"><label>기준일<input type="date" id="base"></label><button id="today" style="background:transparent;color:#fff;border-color:#fff">오늘</button></div><ul id="next"></ul></div></div></header>
+
+<style>
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:3px solid var(--link);margin-top:14px}
+#cal>*{padding:6px;border-bottom:1px solid var(--line)}
+#cal .w{font-size:14px;color:var(--sub)}#cal .d{min-height:104px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border-width:0 0 1px;border-radius:0;background:none;font-weight:400;align-content:start}
+#cal .d.sel{background:var(--soft)}#cal .n{align-self:flex-start;font-weight:700;display:inline-block;min-width:28px;line-height:28px;text-align:center;border-radius:14px}
+#cal .red .n{color:var(--c5)}#cal .now .n{background:var(--sun);color:#2a1420}
+.e{display:block;font-size:13px;line-height:1.35;margin-top:3px;color:var(--c);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.e::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--c);margin-right:4px;vertical-align:1px}
+.mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-right:auto}.mbar h2{min-width:150px}
+#cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+#list{list-style:none;padding:0;margin:12px 0 0;columns:2;column-gap:40px}#list li{break-inside:avoid;display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#list time{color:var(--c);font-weight:500;font-variant-numeric:tabular-nums}#list em{grid-column:2/4;font-style:normal;font-size:14px;background:var(--sun);color:#2a1420;padding:3px 8px;border-radius:4px;justify-self:start}
+@media(max-width:820px){#list{columns:1}}
+@media(max-width:600px){#cal .d{min-height:62px;padding:3px;text-align:center;flex-flow:row wrap;justify-content:center;align-content:flex-start}#cal .n{flex:0 0 28px;margin:0 8px}.e{display:inline-block;width:8px;height:8px;margin:0 1px;font-size:0}.e::before{margin:0}#list li{grid-template-columns:108px minmax(0,1fr) auto}}
+</style>
+<main id="v1" class="band"><div class="row"><div class="mbar"><button id="prev" aria-label="이전 달">◀</button><h2 id="mt"></h2><button id="nxt" aria-label="다음 달">▶</button></div>
+<label>전체 일정 검색<input type="search" id="q" placeholder="예: 수강신청"></label></div>
+<div id="cats"></div><div id="cal"></div><h3 id="lt" style="margin-top:28px"></h3><ul id="list"></ul></main>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 56px;margin-top:24px;align-items:start}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f2 input{width:100%}
+#hs{margin:10px 0}#hs div{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}#hs input{width:100%;padding:6px 8px}#hs button{padding:0}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;margin:14px 0}.chk input{min-height:0;width:22px;height:22px;accent-color:#841c50}
+#msg{font-size:22px;font-weight:700;line-height:1.35}#fill{margin-top:12px;background:var(--plum);color:#fff;border:0}
+#bars{margin:22px 0 30px}#bars div{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:10px;align-items:center;margin-bottom:8px}
+#bars i{display:block;height:30px;background:var(--soft);position:relative}#bars i u{position:absolute;inset:0 auto 0 0;background:var(--link)}#bars i u+u{background:var(--sun)}#bars .bad{color:var(--c5);font-weight:700}
+#mk,#ln{list-style:none;padding:0;margin:8px 0 28px}#mk li,#ln li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.plan{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+nav svg,nav .ph{display:none}@media(min-width:641px){#next li:nth-child(n+6){display:none}}
+@media(max-width:640px){
+body{padding-bottom:76px}.band{padding:18px 16px}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);gap:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav a,nav .ph{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 4px 8px;font-size:13px;color:var(--sub);border-radius:0}nav svg{display:block}
+nav a[aria-current]{background:none;color:var(--link);font-weight:700}
+h1{font-size:21px}h2{font-size:23px}header.band{padding-block:14px}
+body[data-view=today] #v1,body[data-view=calendar] #hero{display:none}
+body[data-view=today] header{min-height:calc(100dvh - 76px)}
+.hero{margin-top:20px;gap:22px}.hero>div:last-child{display:flex;flex-direction:column;gap:20px}#next{order:-1}#dd{font-size:112px}#dt{font-size:24px}
+#next li{grid-template-columns:70px minmax(0,1fr)}
+.mbar{width:100%;margin:0;justify-content:space-between}.mbar h2{min-width:0}#v1 label{width:100%}#v1>.row{gap:12px}
+#cats{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}#cats button{flex:none;border-radius:22px}
+#cal{touch-action:pan-y;user-select:none;-webkit-user-select:none}#cal .d{min-height:54px}#lt{margin-top:18px!important}
+#list li{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#list time{grid-column:1;font-size:14px}#list span{grid-column:1;grid-row:2}#list small{grid-column:2;grid-row:1/3;align-self:center;font-weight:700}#list em{grid-column:1/3}
+.plan{gap:14px;margin-top:18px}.plan section{display:contents}.plan section:last-child>*{order:3}.plan section:last-child>#msg,.plan section:last-child>#fill,.plan section:last-child>#bars{order:1;margin-block:0}.plan section:first-child>*{order:2;margin-block:0}
+#pre{display:grid;grid-template-columns:repeat(4,1fr)}#pre button{padding:6px 2px}.plan ul{margin-block:0 10px!important}
+}
+</style>
+<main id="v2" class="band" hidden><h2>학기 편성 계산기</h2><p class="sub" style="margin-top:6px">학기를 골라 최종 학사일정 값을 불러온 뒤 날짜와 휴일을 바꾸면 바로 다시 계산합니다.</p>
+<div class="row" id="pre" style="margin-top:16px"></div>
+<div class="plan"><section><div class="f2"><label>개강일<input type="date" id="st"></label><label>종강일<input type="date" id="en"></label><label>요일별 목표 횟수<input type="number" id="tg" min="1" max="20"></label></div>
+<label class="chk"><input type="checkbox" id="au">학기 끝에 보강일 자동 배정</label>
+<h3>수업이 없는 날</h3><div id="hs"></div><div class="row"><button id="add">휴일 추가</button><button id="reset">학사일정 값으로 되돌리기</button></div></section>
+<section><p id="msg" role="status"></p><button id="fill"></button><div id="bars"></div>
+<h3>보강 배정</h3><ul id="mk"></ul><h3>수업일수선</h3><p class="sub">목표 횟수 × 7일을 기준으로 계산하고, 토요일이면 앞 금요일, 일요일이면 다음 월요일로 옮깁니다. 학사일정 1·3학기에 적힌 날짜와 모두 일치하는 방식이며, 학교의 공식 규정은 확인하지 않았습니다.</p><ul id="ln"></ul>
+<div class="row"><button id="copy">결과 복사</button><span id="cp" class="sub" role="status"></span></div></section></div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i),W='일월화수목금토',DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(Date.UTC(a,b-1,c))},I=d=>d.toISOString().slice(0,10),add=(d,n)=>new Date(+d+n*DAY);
+const now=()=>{const d=new Date();return I(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())))};
+const F=s=>{const d=P(s);return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${W[d.getUTCDay()]})`};
+const CAT=['학기·행사','수강·등록','시험·성적','신청·학적','보강','휴일'];
+// 월일 시작-끝 | 분류 | 내용 | 확인할 점
+const RAW=`0301|5|삼일절
+0302|0|1학기 개강
+0302-0303|1|신입생 수강신청
+0302-0305|3|1학기 다전공 추가신청
+0325|5|개교기념일
+0326|3|수업일수 1/4선 (복학 마감일)
+0405|3|수업일수 1/3선
+0420-0426|2|1학기 중간 지필평가
+0422|3|수업일수 1/2선 (일반휴학 마감일)
+0427-0504|2|1학기 중간 수업평가 실시
+0501|5|노동절
+0503|5|노동절 대체공휴일
+0504|5|연휴 연계 휴무
+0505|5|어린이날
+0510-0512|1|2학기 수강신청
+0513|5|부처님오신날
+0518|3|수업일수 3/4선
+0525-0528|1|2학기 등록기간
+0606|5|현충일
+0607-0618|3|3학기 모집단위이동(전과) 신청
+0608-0621|2|1학기 기말 지필평가 (보강완료 후 시험 실시)
+0615|4|보강: 개교기념일 3/25(목)
+0616|4|보강: 노동절 대체공휴일 5/3(월)
+0617|4|보강: 연휴 연계 휴무 5/4(화)
+0618|4|보강: 어린이날 5/5(수)
+0621|4|보강: 부처님오신날 5/13(목)
+0621|0|1학기 종강
+0622-0628|2|1학기 성적입력
+0622|0|2학기 개강 (5주)
+0629-0705|2|1학기 기말 수업평가 및 성적열람 (이의신청 및 정정)
+0717|5|제헌절
+0719|5|제헌절 대체공휴일
+0727|4|보강: 제헌절 대체공휴일 7/19(월)
+0727|0|2학기 종강
+0728-0730|2|2학기 성적입력
+0802-0804|2|2학기 수업평가 및 성적열람 (이의신청 및 정정)
+0802-0805|3|3학기 복학, 재입학 신청
+0802-0805|3|3학기 다전공 신청
+0810-0812|1|3학기 수강신청
+0815|5|광복절
+0816|5|광복절 대체공휴일
+0817-0820|1|3학기 등록기간
+0820|0|2026학년도 후기 학위수여일
+0901|0|3학기 개강
+0914-0916|5|추석 연휴
+0927|3|수업일수 1/4선 (복학 마감일)
+1003|5|개천절
+1004|5|개천절 대체공휴일
+1005|3|수업일수 1/3선
+1009|5|한글날
+1011|5|한글날 대체공휴일
+1020-1026|2|3학기 중간 지필평가
+1022|3|수업일수 1/2선 (일반휴학 마감일)
+1027-1102|2|3학기 중간 수업평가 실시
+1109|3|수업일수 2/3선
+1109-1111|1|4학기 수강신청
+1117|3|수업일수 3/4선
+1123-1126|1|4학기 등록기간
+1206-1217|3|2028-1학기 모집단위이동(전과) 신청
+1208-1221|2|3학기 기말 지필평가 (보강완료 후 시험 실시)
+1215|4|보강: 추석 연휴 9/14(화)
+1216|4|보강: 추석 연휴 9/15(수)
+1217|4|보강: 추석 연휴 9/16(목)
+1220|4|보강: 개천절 대체공휴일 10/4(월)
+1221|4|보강: 한글날 대체공휴일 10/11(월)
+1221|0|3학기 종강
+1222-1228|2|3학기 성적입력
+1222|0|4학기 개강
+1225|5|성탄절
+1227|5|성탄절 대체공휴일
+1229-0104|2|3학기 기말 수업평가 및 성적열람 (이의신청 및 정정)
+0101|5|신정
+0125|0|4학기 종강
+0126-0128|5|설 연휴
+0129-0201|2|4학기 성적입력
+0201-0204|3|2028-1학기 복학, 재입학 신청
+0201-0204|3|2028-1학기 다전공 신청
+0202-0204|2|4학기 수업평가 및 성적열람 (이의신청 및 정정)
+0215-0217|1|2028-1학기 수강신청 (재학생)
+0215-0218|1|2028-1학기 등록기간
+0218|0|2027학년도 전기 학위수여식
+0225|0|2028학년도 입학식`;
+const dt=x=>(+x.slice(0,2)<3?2028:2027)+'-'+x.slice(0,2)+'-'+x.slice(2);
+const EV=RAW.split('\n').map(l=>{const[a,c,t,f]=l.split('|'),[s,e]=a.split('-');return{s:dt(s),e:dt(e||s),c:+c,t,f}}).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
+const HOL={1:[['2027-03-25','개교기념일'],['2027-05-03','노동절 대체공휴일'],['2027-05-04','연휴 연계 휴무'],['2027-05-05','어린이날'],['2027-05-13','부처님오신날']],2:[['2027-07-19','제헌절 대체공휴일']],3:[['2027-09-14','추석 연휴'],['2027-09-15','추석 연휴'],['2027-09-16','추석 연휴'],['2027-10-04','개천절 대체공휴일'],['2027-10-11','한글날 대체공휴일']],4:[['2027-12-27','성탄절 대체공휴일'],['2028-01-26','설 연휴'],['2028-01-27','설 연휴'],['2028-01-28','설 연휴']]};
+const TERM={1:['2027-03-02','2027-06-21',15,true],2:['2027-06-22','2027-07-27',5,true],3:['2027-09-01','2027-12-21',15,true],4:['2027-12-22','2028-01-25',5,false]};
+const load=n=>{const t=TERM[n];return{n,st:t[0],en:t[1],tg:t[2],au:t[3],hs:HOL[n].map(x=>[...x])}};
+let S={v:2,base:now(),m:null,cat:-1,q:'',sel:null,p:load(1)};
+try{const p=JSON.parse(localStorage.getItem('planner2'));if(p&&p.st&&Array.isArray(p.hs))S.p=p}catch{}
+const span=e=>e.s===e.e?F(e.s):F(e.s)+'~'+F(e.e);
+const left=(e,b)=>{const n=Math.round((P(e.s)-P(b))/DAY);return n>0?'D-'+n:e.e>=b?(n===0?'D-DAY':'진행 중'):'지남'};
+const vis=e=>S.cat<0||e.c===S.cat;
+
+function hero(){
+  const b=S.base,all=EV.filter(e=>e.c!==5&&e.e>=b),up=all.filter(e=>e.s>=b),h=up.find(e=>e.c===0&&e.s===up[0].s)||up[0];
+  $('dd').textContent=h?left(h,b):'끝';$('dt').textContent=h?h.t:'남은 일정이 없습니다';$('dw').textContent=h?span(h):'';
+  $('next').innerHTML=all.filter(e=>e!==h).slice(0,10).map(e=>`<li><b>${left(e,b)}</b><span>${e.t}<br><small>${span(e)}</small></span></li>`).join('');
+}
+function cal(){
+  const[y,m]=S.m.split('-').map(Number),first=P(S.m+'-01'),n=new Date(Date.UTC(y,m,0)).getUTCDate(),last=I(add(first,n-1));
+  $('mt').textContent=`${y}년 ${m}월`;$('prev').disabled=S.m<='2027-03';$('nxt').disabled=S.m>='2028-02';
+  $('cats').innerHTML=['전체',...CAT].map((c,i)=>`<button data-c="${i-1}" aria-pressed="${S.cat===i-1}">${c}</button>`).join('');
+  let h=[...W].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(first.getUTCDay());
+  for(let i=0;i<n;i++){const d=I(add(first,i)),ev=EV.filter(e=>e.s<=d&&e.e>=d),red=add(first,i).getUTCDay()===0||ev.some(e=>e.c===5);
+    const sh=ev.filter(vis);
+    h+=`<button class="d${red?' red':''}${d===S.base?' now':''}${d===S.sel?' sel':''}" data-d="${d}" aria-label="${F(d)} 일정 ${sh.length}건"><span class="n">${i+1}</span>${sh.slice(0,3).map(e=>`<span class="e" style="--c:var(--c${e.c})">${e.t}</span>`).join('')}${sh.length>3?`<small>+${sh.length-3}</small>`:''}</button>`}
+  $('cal').innerHTML=h+'<div></div>'.repeat((7-(first.getUTCDay()+n)%7)%7);
+  const q=S.q.trim(),L=EV.filter(e=>vis(e)&&(q?(e.t+(e.f||'')).includes(q):S.sel?e.s<=S.sel&&e.e>=S.sel:e.s<=last&&e.e>=S.m+'-01'));
+  $('lt').textContent=(q?`"${q}" 검색 결과`:S.sel?F(S.sel)+' 일정':`${m}월 일정`)+` ${L.length}건`;
+  $('list').innerHTML=L.map(e=>`<li style="--c:var(--c${e.c})"><time>${span(e)}</time><span>${e.t}</span><small>${left(e,S.base)}</small>${e.f?`<em>확인 필요: ${e.f}</em>`:''}</li>`).join('')||'<li><span style="grid-column:1/4">해당하는 일정이 없습니다.</span></li>';
+}
+// 학기 끝의 수업일을 휴강일 수만큼 비워 휴일 순서대로 보강 배정
+function calc(p,en=p.en,au=p.au){
+  const off=new Map(p.hs.filter(h=>h[0]).map(h=>[h[0],h[1]])),days=[];
+  for(let d=P(p.st);I(d)<=en;d=add(d,1))if(d.getUTCDay()%6)days.push(I(d));
+  const open=days.filter(d=>!off.has(d)),cnt=a=>{const c=[0,0,0,0,0];a.forEach(d=>c[P(d).getUTCDay()-1]++);return c};
+  let reg=cnt(open),mk=[],extra=[0,0,0,0,0];
+  if(au&&Math.min(...reg)<p.tg){let k=0;
+    for(;;){const cut=open.length-k,edge=open[cut]||'9999';const n=days.filter(d=>off.has(d)&&d<edge).length;if(n<=k||k>=open.length)break;k++}
+    const res=open.slice(open.length-k),lost=days.filter(d=>off.has(d)&&d<(res[0]||'9999'));
+    reg=cnt(open.slice(0,open.length-k));mk=lost.map((l,i)=>[res[i],l,off.get(l)]).filter(x=>x[0]);mk.forEach(x=>extra[P(x[1]).getUTCDay()-1]++)}
+  return{reg,extra,tot:reg.map((x,i)=>x+extra[i]),mk,n:open.length};
+}
+const lines=p=>[[1,4],[1,3],[1,2],[2,3],[3,4]].map(([a,b])=>{let d=add(P(p.st),Math.floor(p.tg*7*a/b)-1);const w=d.getUTCDay();if(w===6)d=add(d,-1);if(w===0)d=add(d,1);return[`${a}/${b}선`,I(d)]});
+function fillEnd(p){for(let i=0,d=P(p.st);i<200;i++,d=add(d,1)){if(!(d.getUTCDay()%6)||p.hs.some(h=>h[0]===I(d)))continue;if(Math.min(...calc(p,I(d),true).tot)>=p.tg)return I(d)}return null}
+let R='',FE=null;
+const ok=p=>p.st&&p.en&&p.en>=p.st&&p.tg>=1&&p.tg<=20&&(P(p.en)-P(p.st))/DAY<400;
+function form(){const p=S.p;$('st').value=p.st;$('en').value=p.en;$('tg').value=p.tg;$('au').checked=p.au;
+  $('hs').innerHTML=p.hs.map((h,i)=>`<div><input type="date" id="hd${i}" data-i="${i}" data-k="0" value="${esc(h[0])}" aria-label="휴일 날짜"><input id="hn${i}" data-i="${i}" data-k="1" value="${esc(h[1])}" aria-label="휴일 이름" placeholder="휴일 이름"><button data-x="${i}" aria-label="${esc(h[1])} 삭제">✕</button></div>`).join('')}
+function out(){const p=S.p;$('pre').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-pressed="${p.n===n}">${n}학기</button>`).join('');
+  try{localStorage.setItem('planner2',JSON.stringify(p))}catch{}
+  const good=ok(p);for(const i of['bars','mk','ln','copy'])$(i).hidden=!good;
+  if(!good){$('msg').textContent='개강일, 종강일, 목표 횟수(1~20)를 확인해 주세요.';$('fill').hidden=true;return}
+  const r=calc(p),D='월화수목금',short=r.tot.map((x,i)=>x<p.tg?`${D[i]}요일 ${p.tg-x}회`:'').filter(Boolean);
+  $('msg').textContent=short.length?`${short.join(', ')} 부족합니다.`:`모든 요일이 ${p.tg}회 이상입니다.`;
+  FE=short.length?fillEnd(p):null;$('fill').hidden=!FE;if(FE)$('fill').textContent=`종강일을 ${F(FE)}로 바꿔 채우기`;
+  const mx=Math.max(p.tg,...r.tot);
+  $('bars').innerHTML=r.tot.map((x,i)=>`<div><b>${D[i]}</b><i><u style="width:${r.reg[i]/mx*100}%"></u><u style="left:${r.reg[i]/mx*100}%;width:${r.extra[i]/mx*100}%"></u></i><span class="${x<p.tg?'bad':''}">${x}회${r.extra[i]?` <small>보강 ${r.extra[i]}</small>`:''}</span></div>`).join('')+`<p class="sub">수업하는 날은 모두 ${r.n}일입니다.${r.mk.length?' 막대의 노란 부분이 보강입니다.':''}</p>`;
+  $('mk').innerHTML=r.mk.map(x=>`<li><b>${F(x[0])}</b><span>${F(x[1])} ${esc(x[2])} 수업</span></li>`).join('')||'<li>배정된 보강이 없습니다.</li>';
+  const L=lines(p);$('ln').innerHTML=L.map(x=>`<li><span>수업일수 ${x[0]}</span><b>${F(x[1])}</b></li>`).join('');
+  R=[`${F(p.st)} 개강, ${F(p.en)} 종강`,`요일별 횟수: ${r.tot.map((x,i)=>D[i]+' '+x).join(', ')}`,$('msg').textContent,...r.mk.map(x=>`${F(x[0])}: 보강(${x[2]}, ${F(x[1])})`),...L.map(x=>`${F(x[1])}: 수업일수 ${x[0]}`)].join('\n');
+}
+function view(){const p=location.hash==='#planner',t=!p&&location.hash!=='#calendar';document.body.dataset.view=p?'planner':t?'today':'calendar';const small=matchMedia('(max-width:640px)').matches;$('v1').hidden=$('hero').hidden=p;$('v2').hidden=!p;document.querySelectorAll('nav a').forEach(a=>a.hash===(p?'#planner':t&&small?"#upcoming":'#calendar')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+const keep=()=>window.claude?.hot?.snapshot?.(()=>S);
+const setBase=v=>{S.base=v;const m=v.slice(0,7);S.m=m<'2027-03'?'2027-03':m>'2028-02'?'2028-02':m;S.sel=null;$('base').value=v;hero();cal();keep()};
+const step=n=>{const[y,m]=S.m.split('-').map(Number);S.m=I(new Date(Date.UTC(y,m-1+n,1))).slice(0,7);S.sel=null;cal();keep()};
+$('base').onchange=e=>e.target.value&&setBase(e.target.value);$('today').onclick=()=>setBase(now());
+$('prev').onclick=()=>step(-1);$('nxt').onclick=()=>step(1);
+$('q').oninput=e=>{S.q=e.target.value;cal();keep()};
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(c!=null){S.cat=+c;cal();$('cats').children[S.cat+1].focus();keep()}};
+$('cal').onclick=e=>{const b=e.target.closest('.d');if(b){const d=b.dataset.d;S.sel=S.sel===d?null:d;cal();document.querySelector(`[data-d="${d}"]`).focus();keep()}};
+const ch=()=>{out();keep()};
+$('st').onchange=e=>{S.p.st=e.target.value;ch()};$('en').onchange=e=>{S.p.en=e.target.value;ch()};
+$('tg').oninput=e=>{S.p.tg=Math.floor(+e.target.value);ch()};$('au').onchange=e=>{S.p.au=e.target.checked;ch()};
+$('hs').oninput=e=>{const d=e.target.dataset;S.p.hs[d.i][d.k]=e.target.value;ch()};
+$('hs').onclick=e=>{const x=e.target.dataset.x;if(x!=null){S.p.hs.splice(+x,1);form();ch()}};
+$('add').onclick=()=>{S.p.hs.push(['','']);form();$('hd'+(S.p.hs.length-1)).focus();keep()};
+$('pre').onclick=e=>{const n=e.target.dataset.n;if(n){S.p=load(+n);form();ch()}};
+$('reset').onclick=()=>{S.p=load(S.p.n);form();ch()};
+$('fill').onclick=()=>{S.p.en=FE;S.p.au=true;form();ch()};
+$('copy').onclick=()=>navigator.clipboard.writeText(R).then(()=>$('cp').textContent='복사했습니다.',()=>$('cp').textContent='복사하지 못했습니다.');
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});matchMedia('(max-width:640px)').addEventListener('change',view);
+let tx=0,ty=0;$('cal').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('cal').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>50&&Math.abs(x)>2*Math.abs(y)){const b=$(x<0?'nxt':'prev');if(!b.disabled)b.click()}},{passive:true});
+addEventListener('claude:export',e=>e.detail.setRows('#list',EV.map(x=>({날짜:span(x),분류:CAT[x.c],내용:x.t,'확인 필요':x.f||''}))));
+const start=d=>{if(d&&d.p){if(d.v!==2)d={...d,v:2,p:S.p};S={...S,...d}}const m=S.m,sel=S.sel;setBase(S.base);if(m){S.m=m;S.sel=sel;cal()}$('q').value=S.q;form();out();view()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
