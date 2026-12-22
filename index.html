@@ -111,6 +111,7 @@ body[data-view=today] header{min-height:calc(100dvh - 76px)}
 
 <style>
 #pf{display:grid;gap:12px;align-content:start}#pf input{width:100%}#pf .main{background:var(--plum);color:#fff;border-color:var(--plum);flex:1}
+#bk{margin-top:28px;padding-top:18px;border-top:3px solid var(--c6)}#bk .row{margin:12px 0}#bs{font-weight:500}#bs:empty{display:none}
 #pe{color:var(--c5);font-weight:500}#pe:empty{display:none}
 #pm{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 #pl h3{margin:22px 0 4px}#pl h3:first-child{margin-top:0}#pl ul{list-style:none;margin:0;padding:0}
@@ -124,7 +125,10 @@ body[data-view=today] header{min-height:calc(100dvh - 76px)}
 <label>시간 (선택)<input type="time" id="pc"></label>
 <label>메모 (선택)<input id="po" maxlength="200" autocomplete="off" placeholder="예: 본관 3층 회의실"></label>
 <p id="pe" role="alert"></p><div class="row"><button class="main" id="pb">일정 추가</button><button type="button" id="px" hidden>수정 취소</button></div></form></section>
-<section><div id="pm" hidden><span id="pmt" role="status"></span><button id="pu" hidden>되돌리기</button></div><div id="pl"></div></section></div></main>
+<section><div id="pm" hidden><span id="pmt" role="status"></span><button id="pu" hidden>되돌리기</button></div><div id="pl"></div>
+<div id="bk"><h3>백업</h3><p class="sub">일정을 파일로 저장해 두면 핸드폰을 바꾸거나 일정이 지워졌을 때 다시 불러올 수 있습니다.</p>
+<div class="row"><button id="bsave">파일로 저장</button><button id="bshare" hidden>카톡·메일로 보내기</button><button id="bload">백업 불러오기</button></div>
+<input type="file" id="bfile" accept=".txt,.json,text/plain,application/json" aria-label="백업 파일" hidden><p id="bs" role="status"></p><p id="bl" class="sub"></p></div></section></div></main>
 
 <script>
 {
@@ -342,6 +346,29 @@ $('pl').onclick=e=>{const{ed,rm}=e.target.dataset;
   if(rm){const x=ME.find(o=>o.id===rm);if(!x)return;if(!save(ME.filter(o=>o!==x)))return say(FAIL);if(S.d.id===rm){S.d=blank();pform()}say(`"${x.t}" 일정을 삭제했습니다.`,x);$('pm').scrollIntoView({block:'nearest'})}};
 $('pu').onclick=()=>{const x=UNDO;if(x)say(save([...ME,x])?`"${x.t}" 일정을 되돌렸습니다.`:FAIL)};
 $('addday').onclick=()=>{S.d={...blank(),s:S.sel};pform();say('');location.hash='#personal';keep()};
+// 백업: 파일로 내보내고, 불러올 때는 지금 일정을 지우지 않고 합친다
+const note=t=>{$('bs').textContent=t},pack=()=>({name:`학사일정-백업-${now()}.txt`,text:JSON.stringify({app:'haksa',v:1,date:now(),items:ME},null,1)});
+const last=()=>{let d='';try{d=localStorage.getItem('haksa-backup')||''}catch{}$('bl').textContent=isD(d)?`마지막 백업: ${d.slice(0,4)}년 ${F(d)}`:'아직 백업한 적이 없습니다.'};
+const done=()=>{try{localStorage.setItem('haksa-backup',now())}catch{}last()};
+const has=()=>ME.length||(note('저장할 개별일정이 없습니다.'),0);
+$('bsave').onclick=async()=>{if(!has())return;const b=pack(),n=ME.length;
+  if(window.claude?.use){try{const d=await window.claude.use('downloads');if(!d)return note('이 화면에서는 파일을 저장할 수 없습니다.');await d.save({filename:b.name,data:b.text});done();note(`일정 ${n}건을 파일로 저장했습니다.`)}catch{note('파일을 저장하지 않았습니다.')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b.text],{type:'text/plain'}));a.download=b.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  done();note(`일정 ${n}건을 "${b.name}" 파일로 저장했습니다. 핸드폰의 다운로드 폴더에 있습니다.`)};
+const asFile=()=>{const b=pack();return new File([b.text],b.name,{type:'text/plain'})};
+try{$('bshare').hidden=!!window.claude?.use||!navigator.canShare?.({files:[asFile()]})}catch{}
+$('bshare').onclick=async()=>{if(!has())return;try{await navigator.share({files:[asFile()]});done();note('백업 파일을 보냈습니다.')}catch(e){note(e.name==='AbortError'?'':'보내지 못했습니다. 파일로 저장을 이용해 주세요.')}};
+$('bload').onclick=()=>$('bfile').click();
+$('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let a;
+  try{if(f.size>5e6)throw 0;const j=JSON.parse(await f.text());if(j.app!=='haksa'||!Array.isArray(j.items))throw 0;a=j.items}catch{return note('학사일정 백업 파일이 아닙니다. 다른 파일을 골라 주세요.')}
+  const S1=(x,n)=>typeof x==='string'?x.slice(0,n):'',real=d=>isD(d)&&!isNaN(P(d))&&I(P(d))===d,ids=new Set(ME.map(x=>x.id)),add=[];let bad=0;
+  for(const x of a){const y=x&&{id:S1(x.id,40),t:S1(x.t,80).trim(),s:S1(x.s,10),e:S1(x.e,10),h:/^\d\d:\d\d$/.test(x.h)?x.h:'',m:S1(x.m,200)};
+    if(!y||!y.id||!y.t||!real(y.s)||!real(y.e)||y.e<y.s){bad++;continue}
+    if(!ids.has(y.id)){ids.add(y.id);add.push(y)}}
+  if(add.length&&!save([...ME,...add]))return note(FAIL);
+  const same=a.length-add.length-bad;
+  note((add.length?`일정 ${add.length}건을 불러왔습니다.`:'새로 불러올 일정이 없습니다.')+(same?` 이미 있는 ${same}건은 그대로 두었습니다.`:'')+(bad?` 읽을 수 없는 ${bad}건은 건너뛰었습니다.`:''))};
+last();
 addEventListener('storage',e=>{if(e.key===KEY){readMe();redraw()}});
 function view(){const h=location.hash,p=h==='#planner',me=h==='#personal',t=!p&&!me&&h!=='#calendar';document.body.dataset.view=p?'planner':me?'personal':t?'today':'calendar';const small=matchMedia('(max-width:640px)').matches;$('v1').hidden=$('hero').hidden=p||me;$('v2').hidden=!p;$('v3').hidden=!me;document.querySelectorAll('nav a').forEach(a=>a.hash===(p||me?h:t&&small?"#upcoming":'#calendar')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 const keep=()=>window.claude?.hot?.snapshot?.(()=>S);
