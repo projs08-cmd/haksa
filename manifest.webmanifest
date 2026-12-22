@@ -1,6 +1,6 @@
 {
- "name": "학사일정",
- "short_name": "학사일정",
+ "name": "KWU 학사일정",
+ "short_name": "KWU 학사일정",
  "id": "./",
  "start_url": "./",
  "scope": "./",
